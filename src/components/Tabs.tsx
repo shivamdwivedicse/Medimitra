@@ -15,6 +15,8 @@ export interface TabsProps {
 
 /**
  * Accessible WAI-ARIA tablist supporting arrow-key, Home, and End keyboard navigation.
+ * @param props Tabs, selected item, and selection callback.
+ * @returns An accessible tablist.
  */
 export const Tabs = memo(function Tabs({
   tabs,

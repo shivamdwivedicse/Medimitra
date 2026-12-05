@@ -9,7 +9,11 @@ import type {
   Language,
   MedicalReport,
 } from '../src/types/medical.ts';
-import { GEMINI_MODEL } from '../src/utils/constants.ts';
+import {
+  ANALYZE_LOG_PREFIX,
+  GEMINI_ERROR_PREVIEW_LENGTH,
+  GEMINI_MODEL,
+} from '../src/utils/constants.ts';
 import { sanitizeText } from '../src/utils/sanitize.ts';
 
 interface RawSchemaNode {
@@ -86,6 +90,8 @@ export interface GeminiContentClient {
 
 /**
  * Creates an authenticated server-side @google/genai client.
+ * @param apiKey Server-only API credential.
+ * @returns An authenticated Gemini client.
  */
 export function createGeminiClient(apiKey: string): GoogleGenAI {
   return new GoogleGenAI({
@@ -122,6 +128,8 @@ export interface ServerAnalyzeParams {
 /**
  * Calls the Gemini Flash model with multimodal inputs (images, PDFs, pasted text,
  * and handwriting extraction instructions) in a single request and validates output with Zod.
+ * @param params Input files, notes, language, and Gemini client.
+ * @returns A validated medical report.
  */
 export async function analyzeRecordsOnServer({
   files,
@@ -160,7 +168,7 @@ export async function analyzeRecordsOnServer({
   });
 
   if (process.env.NODE_ENV !== 'production') {
-    console.log('[MediMitra] Sending Gemini multimodal request:', {
+    console.log(ANALYZE_LOG_PREFIX, {
       partCount: parts.length,
       parts: parts.map((part, index) =>
         'inlineData' in part
@@ -205,10 +213,12 @@ export async function analyzeRecordsOnServer({
     if (process.env.NODE_ENV !== 'production') {
       console.error('[MediMitra] Failed to JSON.parse Gemini response:', {
         parseErr,
-        rawTextPreview: rawText.slice(0, 500),
+        rawTextPreview: rawText.slice(0, GEMINI_ERROR_PREVIEW_LENGTH),
       });
     }
-    throw new Error('Malformed JSON received from medical analyzer.');
+    throw new Error('Malformed JSON received from medical analyzer.', {
+      cause: parseErr,
+    });
   }
 
   return parseMedicalReport(parsedJson);

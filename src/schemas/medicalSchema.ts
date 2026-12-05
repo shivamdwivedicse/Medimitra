@@ -251,6 +251,8 @@ function compareDatesDesc(aDate: string, bDate: string): number {
 
 /**
  * Strips optional markdown code fences (e.g. ```json ... ```) from JSON responses.
+ * @param rawText Raw Gemini response text.
+ * @returns JSON text without surrounding code fences.
  */
 export function stripJsonCodeFences(rawText: string): string {
   const trimmed = rawText.trim();
@@ -264,6 +266,8 @@ export function stripJsonCodeFences(rawText: string): string {
 /**
  * Validates raw JSON from Gemini with Zod, logs issues in development,
  * sorts alerts by severity and timeline by date, and sanitizes all text fields.
+ * @param rawData Untrusted Gemini response data.
+ * @returns A validated, sanitized medical report.
  */
 export function parseMedicalReport(rawData: unknown): MedicalReport {
   if (

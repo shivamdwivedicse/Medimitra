@@ -8,13 +8,20 @@ import type {
 import {
   ALLOWED_EXTENSIONS,
   ALLOWED_MIME_TYPES,
+  FILE_HASH_SAMPLE_LENGTH,
+  FNV1A_OFFSET_BASIS,
+  FNV1A_PREFIX,
+  FNV1A_PRIME,
   MAX_FILES,
   MAX_FILE_SIZE_BYTES,
   MIME_TO_EXTENSIONS,
+  CLIENT_ERROR_TEXT,
 } from './constants';
 
 /**
  * Extracts the lowercase file extension including the leading dot.
+ * @param fileName File name to inspect.
+ * @returns Lowercase extension or an empty string.
  */
 export function getFileExtension(fileName: string): string {
   const trimmed = fileName.trim().toLowerCase();
@@ -27,6 +34,8 @@ export function getFileExtension(fileName: string): string {
 
 /**
  * Checks whether a MIME type is in the allowed list.
+ * @param mime MIME type to check.
+ * @returns Whether the MIME type is supported.
  */
 export function isAllowedMimeType(mime: string): mime is AllowedMimeType {
   return (ALLOWED_MIME_TYPES as readonly string[]).includes(mime.toLowerCase());
@@ -35,6 +44,8 @@ export function isAllowedMimeType(mime: string): mime is AllowedMimeType {
 /**
  * Validates file type by checking both MIME type and file extension,
  * and confirming the extension matches the declared MIME type.
+ * @param file File name and declared MIME type.
+ * @returns File-type validation result.
  */
 export function validateFileType(
   file: Pick<File, 'name' | 'type'>,
@@ -75,6 +86,8 @@ export function validateFileType(
 
 /**
  * Validates that file size is greater than 0 and does not exceed 5 MB.
+ * @param file File size to check.
+ * @returns File-size validation result.
  */
 export function validateFileSize(file: Pick<File, 'size'>): ValidationResult {
   if (file.size <= 0) {
@@ -89,8 +102,7 @@ export function validateFileSize(file: Pick<File, 'size'>): ValidationResult {
     return {
       valid: false,
       errorKey: 'fileTooLarge',
-      errorMessage:
-        'File exceeds the 5 MB limit. Please choose a smaller file.',
+      errorMessage: CLIENT_ERROR_TEXT.fileTooLarge,
     };
   }
 
@@ -99,6 +111,8 @@ export function validateFileSize(file: Pick<File, 'size'>): ValidationResult {
 
 /**
  * Runs complete type and size validation on a single file.
+ * @param file File metadata to validate.
+ * @returns File validation result.
  */
 export function validateFile(
   file: Pick<File, 'name' | 'type' | 'size'>,
@@ -114,6 +128,9 @@ export function validateFile(
 /**
  * Validates a batch of incoming files against existing count, max file count (5),
  * and individual file rules.
+ * @param incomingFiles New files selected by the user.
+ * @param existingCount Number of files already selected.
+ * @returns Accepted files and validation messages.
  */
 export function validateFileList(
   incomingFiles: File[],
@@ -146,6 +163,9 @@ export function validateFileList(
 
 /**
  * Ensures the user provided at least one file or non-empty text notes.
+ * @param filesCount Number of selected files.
+ * @param notes User-provided notes.
+ * @returns Whether the analysis input is valid.
  */
 export function validateAnalysisInput(
   filesCount: number,
@@ -166,6 +186,10 @@ export function validateAnalysisInput(
 /**
  * Computes a deterministic hash of the analysis input (files + notes + language)
  * so identical submissions can be served from the in-memory cache.
+ * @param files File inputs.
+ * @param notes User-provided notes.
+ * @param language Output language.
+ * @returns A deterministic input hash.
  */
 export async function computeInputHash(
   files: AnalysisFilePayload[],
@@ -179,8 +203,8 @@ export async function computeInputHash(
       name: f.name,
       mimeType: f.mimeType,
       length: f.data.length,
-      head: f.data.slice(0, 128),
-      tail: f.data.slice(-128),
+      head: f.data.slice(0, FILE_HASH_SAMPLE_LENGTH),
+      tail: f.data.slice(-FILE_HASH_SAMPLE_LENGTH),
     })),
   });
 
@@ -196,10 +220,10 @@ export async function computeInputHash(
   }
 
   // Deterministic FNV-1a fallback when Web Crypto subtle is unavailable
-  let hash = 2166136261;
+  let hash = FNV1A_OFFSET_BASIS;
   for (let i = 0; i < serialized.length; i += 1) {
     hash ^= serialized.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, FNV1A_PRIME);
   }
-  return `fnv1a_${(hash >>> 0).toString(16)}`;
+  return `${FNV1A_PREFIX}${(hash >>> 0).toString(16)}`;
 }

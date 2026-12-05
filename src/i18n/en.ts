@@ -1,3 +1,5 @@
+import { MAX_FILE_SIZE_MEGABYTES, MAX_FILES } from '../utils/constants';
+
 export interface Translations {
   appName: string;
   skipToContent: string;
@@ -136,7 +138,7 @@ export const en: Translations = {
     heroSubtitle:
       'Upload handwritten prescriptions, lab reports, PDFs, or voice notes. Get clear safety checks and a doctor-ready summary in seconds.',
     dropzoneTitle: 'Drop prescriptions or lab reports here',
-    dropzoneHint: 'JPG, PNG, WebP, or PDF · Up to 5 files · Max 5 MB each',
+    dropzoneHint: `JPG, PNG, WebP, or PDF · Up to ${MAX_FILES} files · Max ${MAX_FILE_SIZE_MEGABYTES} MB each`,
     chooseFiles: 'Choose Files',
     uploadedFilesLabel: 'Attached Medical Records',
     removeFile: 'Remove file',

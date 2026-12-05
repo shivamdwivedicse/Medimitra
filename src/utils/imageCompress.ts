@@ -1,9 +1,15 @@
 import type { AllowedMimeType, UploadedRecordFile } from '../types/medical';
-import { IMAGE_COMPRESS_QUALITY, IMAGE_MAX_DIMENSION } from './constants';
+import {
+  IMAGE_COMPRESS_QUALITY,
+  IMAGE_DECODE_TIMEOUT_MS,
+  IMAGE_MAX_DIMENSION,
+} from './constants';
 import { sanitizeFileName } from './sanitize';
 
 /**
  * Strips any `data:<mimeType>;base64,` prefix from a Data URL.
+ * @param dataUrl Data URL or base64 content.
+ * @returns The content without its data URL prefix.
  */
 export function stripDataUrlPrefix(dataUrl: string): string {
   return dataUrl.replace(/^data:[^,]+,/, '');
@@ -11,6 +17,8 @@ export function stripDataUrlPrefix(dataUrl: string): string {
 
 /**
  * Reads a File or Blob as a Data URL using FileReader.readAsDataURL.
+ * @param blob File data to read.
+ * @returns A promise for the resulting Data URL.
  */
 export function readBlobAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -32,7 +40,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     const timer = window.setTimeout(() => {
       reject(new Error('Image decode timed out.'));
-    }, 5000);
+    }, IMAGE_DECODE_TIMEOUT_MS);
     img.onload = () => {
       window.clearTimeout(timer);
       resolve(img);
@@ -62,6 +70,8 @@ function canvasToJpegBlob(
  * Compresses image files client-side to a valid JPEG Blob (max 1600px on longest
  * side, ~0.8 quality) and converts both images and PDFs to prefix-free base64
  * using FileReader.readAsDataURL.
+ * @param file Validated image or PDF upload.
+ * @returns Prepared file metadata and base64 content.
  */
 export async function prepareUploadedFile(
   file: File,

@@ -9,6 +9,8 @@ const DICTIONARIES: Record<Language, Translations> = {
 
 /**
  * Returns the translation dictionary for the selected language.
+ * @param language Selected language.
+ * @returns Its translation dictionary.
  */
 export function getTranslations(language: Language): Translations {
   return DICTIONARIES[language];

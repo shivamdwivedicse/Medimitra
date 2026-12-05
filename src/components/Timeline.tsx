@@ -24,6 +24,8 @@ function TimelineIcon({ type }: { type: TimelineItemType }) {
 
 /**
  * Vertical chronological timeline of medical conditions, lab tests, and prescriptions.
+ * @param props Timeline events and localized report labels.
+ * @returns The timeline or its empty state.
  */
 export const Timeline = memo(function Timeline({ events, t }: TimelineProps) {
   if (events.length === 0) {

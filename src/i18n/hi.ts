@@ -1,4 +1,5 @@
 import type { Translations } from './en';
+import { MAX_FILE_SIZE_MEGABYTES, MAX_FILES } from '../utils/constants';
 
 export const hi: Translations = {
   appName: 'MediMitra',
@@ -19,7 +20,7 @@ export const hi: Translations = {
     heroSubtitle:
       'हाथ से लिखे पर्चे, लैब रिपोर्ट, PDF या बोलकर नोट्स जोड़ें। कुछ ही सेकंड में स्पष्ट सुरक्षा जांच और डॉक्टर के लिए सारांश पाएं।',
     dropzoneTitle: 'पर्चे या लैब रिपोर्ट यहाँ छोड़ें',
-    dropzoneHint: 'JPG, PNG, WebP या PDF · अधिकतम 5 फ़ाइलें · प्रत्येक 5 MB तक',
+    dropzoneHint: `JPG, PNG, WebP या PDF · अधिकतम ${MAX_FILES} फ़ाइलें · प्रत्येक ${MAX_FILE_SIZE_MEGABYTES} MB तक`,
     chooseFiles: 'फ़ाइलें चुनें',
     uploadedFilesLabel: 'जुड़े हुए मेडिकल दस्तावेज़',
     removeFile: 'फ़ाइल हटाएं',

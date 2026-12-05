@@ -2,46 +2,11 @@ import { Mic, Square } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { Translations } from '../i18n/en';
 import type { Language } from '../types/medical';
-
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-}
-
-interface SpeechRecognitionResultLike {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechRecognitionAlternativeLike;
-}
-
-interface SpeechRecognitionEventLike {
-  resultIndex: number;
-  results: {
-    length: number;
-    [index: number]: SpeechRecognitionResultLike;
-  };
-}
-
-interface SpeechRecognitionErrorEventLike {
-  error: string;
-}
-
-interface SpeechRecognitionInstance {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
-
-type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
-
-interface WindowWithSpeechRecognition extends Window {
-  SpeechRecognition?: SpeechRecognitionConstructor;
-  webkitSpeechRecognition?: SpeechRecognitionConstructor;
-}
+import {
+  getFinalSpeechTranscript,
+  getSpeechRecognitionConstructor,
+  type SpeechRecognitionInstance,
+} from '../utils/speechRecognition';
 
 export interface VoiceInputProps {
   language: Language;
@@ -51,15 +16,7 @@ export interface VoiceInputProps {
   disabled?: boolean;
 }
 
-function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
-  if (typeof window === 'undefined') return null;
-  const win = window as WindowWithSpeechRecognition;
-  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
-}
-
-/**
- * Accessible Web Speech API microphone input with graceful fallback when unsupported.
- */
+/** Accessible voice capture; accepts props and returns its control. */
 export const VoiceInput = memo(function VoiceInput({
   language,
   onTranscript,
@@ -100,15 +57,9 @@ export const VoiceInput = memo(function VoiceInput({
       recognition.interimResults = false;
 
       recognition.onresult = (event) => {
-        let finalTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
-          const result = event.results[i];
-          if (result.isFinal && result[0]?.transcript) {
-            finalTranscript += `${result[0].transcript} `;
-          }
-        }
-        if (finalTranscript.trim()) {
-          onTranscript(finalTranscript.trim());
+        const finalTranscript = getFinalSpeechTranscript(event);
+        if (finalTranscript) {
+          onTranscript(finalTranscript);
         }
       };
 

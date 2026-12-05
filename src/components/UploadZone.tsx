@@ -1,7 +1,9 @@
-import { FileText, Trash2, UploadCloud } from 'lucide-react';
+import { UploadCloud } from 'lucide-react';
 import React, { memo, useRef, useState } from 'react';
 import type { Translations } from '../i18n/en';
 import type { UploadedRecordFile } from '../types/medical';
+import { MAX_FILES } from '../utils/constants';
+import { UploadedFileItem } from './UploadedFileItem';
 
 export interface UploadZoneProps {
   files: UploadedRecordFile[];
@@ -11,14 +13,10 @@ export interface UploadZoneProps {
   disabled?: boolean;
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 /**
  * Accessible drag-and-drop and file-picker upload zone for medical images and PDFs.
+ * @param props Selected files, upload handlers, labels, and disabled state.
+ * @returns The accessible file upload control.
  */
 export const UploadZone = memo(function UploadZone({
   files,
@@ -110,52 +108,18 @@ export const UploadZone = memo(function UploadZone({
       {files.length > 0 && (
         <div aria-label={t.uploadedFilesLabel} className="space-y-3">
           <h3 className="text-lg font-bold text-[#1C1917]">
-            {t.uploadedFilesLabel} ({files.length}/5)
+            {t.uploadedFilesLabel} ({files.length}/{MAX_FILES})
           </h3>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {files.map((file, index) => (
-              <li
+              <UploadedFileItem
                 key={file.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {file.previewUrl ? (
-                    <img
-                      src={file.previewUrl}
-                      alt={`${t.previewAltPrefix} ${index + 1}`}
-                      referrerPolicy="no-referrer"
-                      className="h-14 w-14 rounded-xl object-cover border border-stone-200 shrink-0"
-                    />
-                  ) : (
-                    <div className="h-14 w-14 rounded-xl bg-[#F0FDFA] border border-teal-200 flex items-center justify-center shrink-0">
-                      <FileText
-                        aria-hidden="true"
-                        className="h-7 w-7 text-[#0F766E]"
-                      />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="font-semibold text-[#1C1917] truncate">
-                      {file.name}
-                    </p>
-                    <p className="text-base text-stone-600 tabular-nums">
-                      {formatFileSize(file.size)} ·{' '}
-                      {file.mimeType === 'application/pdf'
-                        ? t.pdfBadge
-                        : file.mimeType.replace('image/', '').toUpperCase()}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => onRemoveFile(file.id)}
-                  aria-label={`${t.removeFile} ${file.name}`}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-stone-600 hover:text-[#DC2626] hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
-                >
-                  <Trash2 aria-hidden="true" className="h-5 w-5" />
-                </button>
-              </li>
+                file={file}
+                index={index}
+                t={t}
+                disabled={disabled}
+                onRemove={onRemoveFile}
+              />
             ))}
           </ul>
         </div>

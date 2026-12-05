@@ -1,6 +1,0 @@
-{
-  "name": "MediMitra",
-  "description": "MediMitra turns unstructured medical prescriptions, lab reports, PDFs, and notes into clear, verified health insights and emergency cards.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

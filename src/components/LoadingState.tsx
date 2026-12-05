@@ -8,6 +8,8 @@ export interface LoadingStateProps {
 
 /**
  * Polite live-region loading card showing clear analysis progress text.
+ * @param props Loading title and current progress text.
+ * @returns An accessible loading status.
  */
 export const LoadingState = memo(function LoadingState({
   title,

@@ -1,14 +1,23 @@
 # MediMitra
-### Made for Hackathon promptwars-x-udtech-india 
+
+### Made for Hackathon promptwars-x-udtech-india
+
 **Your medical history, finally made simple.**
 
 MediMitra turns unstructured, confusing medical records—handwritten prescriptions, lab report photos, PDFs, typed notes, and voice recordings—into structured, verified, plain-language health insights, safety checks, and an emergency-ready summary for families and doctors.
+
+**Live Demo:** _Coming soon._
+
+## Demo
+
+![MediMitra demo](docs/MediMitra-demo.gif)
 
 ---
 
 ## Problem Statement
 
 Families—especially elderly patients and caregivers—often struggle with:
+
 - Illegible handwritten prescriptions and scattered lab reports across photos and PDFs.
 - Hidden safety risks such as duplicate medicines, drug interactions, abnormal lab values, and missing allergy records.
 - High-stress hospital or clinic visits where critical information (blood group, allergies, active medications) is buried in folders.
@@ -24,9 +33,9 @@ Families—especially elderly patients and caregivers—often struggle with:
 
 ## Screenshots
 
-- **Upload Tab**: Hero callout, English/Hindi language toggle, drag-and-drop file zone with thumbnails, medical notes textarea, voice dictation button, and *Analyze My Records* action.
-- **Health Report Tab**: Handwriting confidence notes, severity-sorted Danger Check cards, Current Medicines table, Lab & Test Results table, chronological Health Timeline, and *Read Aloud* audio playback.
-- **Emergency & Doctor Tab**: High-contrast Emergency Card (blood group, allergies, critical conditions, current medicines, *Call 112* link) and printable 1-page Doctor Summary with medical disclaimer.
+- **Upload Tab**: Hero callout, English/Hindi language toggle, drag-and-drop file zone with thumbnails, medical notes textarea, voice dictation button, and _Analyze My Records_ action.
+- **Health Report Tab**: Handwriting confidence notes, severity-sorted Danger Check cards, Current Medicines table, Lab & Test Results table, chronological Health Timeline, and _Read Aloud_ audio playback.
+- **Emergency & Doctor Tab**: High-contrast Emergency Card (blood group, allergies, critical conditions, current medicines, _Call 112_ link) and printable 1-page Doctor Summary with medical disclaimer.
 
 ---
 
@@ -70,54 +79,52 @@ Families—especially elderly patients and caregivers—often struggle with:
 ## Folder Structure
 
 ```text
-├── server.ts                       # Express server + Vite middleware + /api/analyze
+├── server.ts                         # Express app setup, Vite middleware, and listen
 ├── server/
-│   └── geminiHandler.ts            # Server-side @google/genai client & analyzer
+│   ├── geminiHandler.ts              # Server-side Gemini client and analyzer
+│   ├── validation.ts                 # Analysis request validation
+│   └── routes/
+│       └── analyze.ts                # POST /api/analyze route
 ├── src/
-│   ├── App.tsx                     # Root shell, WAI-ARIA tabs, lazy-loaded pages
-│   ├── index.css                   # Tailwind v4 theme, accessibility & print CSS
-│   ├── main.tsx                    # React entry point
-│   ├── components/
-│   │   ├── AlertCard.tsx           # Severity-labeled Danger Check card
-│   │   ├── DoctorSummary.tsx       # 1-page printable clinical summary
-│   │   ├── EmergencyCard.tsx       # Large-text emergency details + Call 112
-│   │   ├── ErrorMessage.tsx        # Accessible role="alert" error banner
-│   │   ├── LoadingState.tsx        # aria-live="polite" analysis progress
-│   │   ├── MedicineTable.tsx       # Accessible medicines table
-│   │   ├── Tabs.tsx                # WAI-ARIA tablist with arrow-key support
-│   │   ├── Timeline.tsx            # Chronological medical timeline
-│   │   ├── UploadZone.tsx          # Drag-and-drop & file picker with previews
-│   │   └── VoiceInput.tsx          # Web Speech API voice-to-text input
-│   ├── hooks/
-│   │   ├── useAnalysis.ts          # State, rate limit, caching, Clear All Data
-│   │   └── useSpeech.ts            # SpeechSynthesis Read Aloud hook
-│   ├── i18n/
-│   │   ├── en.ts                   # English copy
-│   │   ├── hi.ts                   # Hindi (Devanagari) copy
-│   │   └── index.ts                # Translation selector
-│   ├── pages/
-│   │   ├── UploadPage.tsx          # Tab 1: Upload & intake
-│   │   ├── ReportPage.tsx          # Tab 2: Danger checks, tables, timeline
-│   │   └── EmergencyPage.tsx       # Tab 3: Emergency card & Doctor summary
-│   ├── schemas/
-│   │   └── medicalSchema.ts        # Zod schema + Gemini responseSchema
-│   ├── services/
-│   │   └── geminiService.ts        # Client API gateway + input-hash cache
-│   ├── types/
-│   │   └── medical.ts              # Strict TypeScript domain interfaces
-│   └── utils/
-│       ├── constants.ts            # Limits, MIME allowlist, model name
-│       ├── imageCompress.ts        # Client-side canvas compression (<=1600px)
-│       ├── sanitize.ts             # HTML/URI/filename/error sanitization
-│       └── validation.ts           # MIME + extension + size + hash helpers
+│   ├── App.tsx                        # Root shell and lazy-loaded tabs
+│   ├── components/                    # Focused accessible UI components
+│   │   ├── AlertsSection.tsx
+│   │   ├── ConfidenceNotes.tsx
+│   │   ├── LabTestsTable.tsx
+│   │   ├── ReportEmptyState.tsx
+│   │   ├── ReportHeading.tsx
+│   │   ├── UploadIntro.tsx
+│   │   └── UploadedFileItem.tsx
+│   ├── hooks/                         # Analysis lifecycle and speech hooks
+│   ├── i18n/                          # English and Hindi translations
+│   ├── pages/                         # Upload, report, and emergency pages
+│   ├── schemas/                       # Zod medical report schema
+│   ├── services/                      # Client API gateway and cache
+│   ├── types/                         # Domain types
+│   └── utils/                         # Constants, validation, sanitizing, media
 └── tests/
-    ├── accessibility.test.tsx      # vitest-axe checks across all 3 pages
-    ├── components.test.tsx         # RTL interaction & alert rendering tests
-    ├── geminiService.test.ts       # Mocked client & server Gemini tests
-    ├── sanitize.test.ts            # Sanitization & error-hiding tests
-    ├── schema.test.ts              # Zod & responseSchema tests
-    └── validation.test.ts          # File, MIME, size, count & hash tests
+    ├── accessibility.test.tsx         # Page-level axe audits
+    ├── components.test.tsx            # Component interactions
+    ├── extractedComponents.test.tsx   # Extracted component rendering and axe
+    ├── geminiHandler.test.ts          # Prompt parts and response validation
+    ├── geminiService.test.ts          # Client service and cache behavior
+    ├── sanitize.test.ts               # Sanitization and safe errors
+    ├── schema.test.ts                 # Zod and Gemini response schema
+    ├── server.test.ts                 # Analysis route validation and errors
+    ├── speechRecognition.test.ts      # Final speech transcript handling
+    ├── useAnalysis.test.tsx           # Hook lifecycle, rate limit, and cache
+    ├── useSpeech.test.tsx             # Speech synthesis lifecycle
+    ├── uploadZone.test.tsx             # Picker, drag-and-drop, and disabled states
+    ├── voiceInput.test.tsx            # Mocked microphone and voice error states
+    └── validation.test.ts             # File and analysis input validation
 ```
+
+## Code Quality
+
+- `npm run typecheck` — TypeScript checks with no emitted files.
+- `npm run lint` — ESLint checks across the project.
+- `npm run format:check` — verifies Prettier formatting.
+- `npm run check` — runs typecheck, lint, and the complete test suite.
 
 ---
 
@@ -160,25 +167,20 @@ Families—especially elderly patients and caregivers—often struggle with:
 
 ---
 
-## Testing Instructions
+## Testing
 
-Run the full Vitest test suite:
+The test files cover page accessibility, component interactions, extracted component accessibility, Gemini request/response behavior, the analysis API and hooks, schema validation, sanitization, speech transcript handling, microphone states, and file validation. The suite contains **62 tests** with **85.44% line coverage**.
+
+Run the Vitest suite:
 
 ```bash
 npm test
 ```
 
-Run tests with coverage:
+Run tests with v8 coverage and generate the HTML report:
 
 ```bash
 npm run test:coverage
-```
-
-Run typechecking and ESLint:
-
-```bash
-npm run lint
-npm run lint:eslint
 ```
 
 ---

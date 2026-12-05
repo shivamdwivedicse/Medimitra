@@ -56,6 +56,8 @@ function SeverityIcon({
 /**
  * Displays a Danger Check alert with explicit icon + text label (never color alone),
  * plain-language explanation, and exact next action.
+ * @param props Alert details and localized labels.
+ * @returns An accessible alert card.
  */
 export const AlertCard = memo(function AlertCard({ alert, t }: AlertCardProps) {
   const styles = SEVERITY_STYLES[alert.severity];

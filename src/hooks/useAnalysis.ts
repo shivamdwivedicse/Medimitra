@@ -12,6 +12,7 @@ import type {
 } from '../types/medical';
 import {
   DEBOUNCE_DELAY_MS,
+  LOADING_STEP_INTERVAL_MS,
   MAX_FILES,
   RATE_LIMIT_MS,
 } from '../utils/constants';
@@ -53,6 +54,7 @@ function hasReadableStructuredMedicalInfo(report: MedicalReport): boolean {
 /**
  * Manages the medical record upload, awaited image compression, client-side
  * rate limiting, caching, Gemini analysis lifecycle, and session-only state.
+ * @returns Current analysis state and actions for managing it.
  */
 export function useAnalysis(): UseAnalysisReturn {
   const [activeTab, setActiveTab] = useState<TabId>('upload');
@@ -87,13 +89,12 @@ export function useAnalysis(): UseAnalysisReturn {
   // Rotate progress messages while analysis is running
   useEffect(() => {
     if (!isAnalyzing) {
-      setLoadingStep(0);
       return;
     }
 
     const interval = window.setInterval(() => {
       setLoadingStep((prev) => (prev < 2 ? prev + 1 : prev));
-    }, 2200);
+    }, LOADING_STEP_INTERVAL_MS);
 
     return () => window.clearInterval(interval);
   }, [isAnalyzing]);

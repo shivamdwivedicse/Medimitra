@@ -10,6 +10,8 @@ export interface DoctorSummaryProps {
 
 /**
  * Clean 1-page printable clinical handoff summary with medical disclaimer.
+ * @param props Report content and localized summary labels.
+ * @returns The printable doctor summary.
  */
 export const DoctorSummary = memo(function DoctorSummary({
   report,

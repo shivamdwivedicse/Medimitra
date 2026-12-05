@@ -3,7 +3,11 @@ import {
   stripJsonCodeFences,
 } from '../schemas/medicalSchema';
 import type { AnalysisRequestPayload, MedicalReport } from '../types/medical';
-import { ANALYZE_API_ENDPOINT } from '../utils/constants';
+import {
+  ANALYZE_API_ENDPOINT,
+  GEMINI_INSTRUCTION_SUMMARY_BYTES,
+  SAFE_ERROR_MESSAGE_LENGTH,
+} from '../utils/constants';
 import { sanitizeText } from '../utils/sanitize';
 import { computeInputHash } from '../utils/validation';
 
@@ -16,6 +20,7 @@ export interface AnalysisResponse {
 
 /**
  * Clears the in-memory analysis cache when the user resets their session.
+ * @returns Nothing.
  */
 export function clearAnalysisCache(): void {
   reportCache.clear();
@@ -25,6 +30,8 @@ export function clearAnalysisCache(): void {
  * Sends uploaded medical files (base64 without data URL prefix) and pasted/dictated notes
  * to the server-side Gemini proxy, caches valid results by deterministic input hash,
  * and validates every response with Zod before returning.
+ * @param payload Files, notes, and language to analyze.
+ * @returns The validated report and whether it came from cache.
  */
 export async function analyzeMedicalRecords(
   payload: AnalysisRequestPayload,
@@ -59,7 +66,7 @@ export async function analyzeMedicalRecords(
       {
         kind: 'instruction',
         mimeType: 'text/plain',
-        sizeBytes: 150,
+        sizeBytes: GEMINI_INSTRUCTION_SUMMARY_BYTES,
       },
     ];
 
@@ -116,7 +123,10 @@ export async function analyzeMedicalRecords(
       body !== null &&
       'error' in body &&
       typeof (body as { error: unknown }).error === 'string'
-        ? sanitizeText((body as { error: string }).error, 240)
+        ? sanitizeText(
+            (body as { error: string }).error,
+            SAFE_ERROR_MESSAGE_LENGTH,
+          )
         : 'Unable to analyze your records right now. Please try again.';
     throw new Error(serverError);
   }

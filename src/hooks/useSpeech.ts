@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Language } from '../types/medical';
+import { SPEECH_PITCH, SPEECH_RATE } from '../utils/constants';
 
 export interface UseSpeechReturn {
   isSupported: boolean;
@@ -10,6 +11,7 @@ export interface UseSpeechReturn {
 
 /**
  * Provides accessible Read Aloud support via the Web SpeechSynthesis API.
+ * @returns Speech capability, playback state, and speak/stop actions.
  */
 export function useSpeech(): UseSpeechReturn {
   const isSupported =
@@ -32,8 +34,8 @@ export function useSpeech(): UseSpeechReturn {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.rate = 0.92;
-      utterance.pitch = 1;
+      utterance.rate = SPEECH_RATE;
+      utterance.pitch = SPEECH_PITCH;
 
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);

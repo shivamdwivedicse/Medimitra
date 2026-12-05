@@ -12,6 +12,7 @@ const EmergencyPage = lazy(() => import('./pages/EmergencyPage'));
 /**
  * Root MediMitra application shell with semantic landmarks, accessible 3-tab navigation,
  * lazy-loaded views, and session-only privacy controls.
+ * @returns The application shell and active tab view.
  */
 export default function App() {
   const {

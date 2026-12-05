@@ -9,6 +9,8 @@ export interface ErrorMessageProps {
 
 /**
  * Accessible alert banner for displaying safe, user-friendly error messages.
+ * @param props Error content, dismiss label, and dismiss action.
+ * @returns An accessible error banner or null when no error exists.
  */
 export const ErrorMessage = memo(function ErrorMessage({
   message,

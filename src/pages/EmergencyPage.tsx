@@ -12,6 +12,8 @@ export interface EmergencyPageProps {
 
 /**
  * Tab 3: High-contrast Emergency Card with Call 112 and printable 1-page Doctor Summary.
+ * @param props Localized copy, report data, and upload navigation.
+ * @returns The emergency page or its empty state.
  */
 export const EmergencyPage = memo(function EmergencyPage({
   t,

@@ -9,6 +9,8 @@ export interface MedicineTableProps {
 
 /**
  * Accessible, high-legibility table listing current medicines, doses, schedules, and purposes.
+ * @param props Medicines and localized table labels.
+ * @returns The medicine table or its empty state.
  */
 export const MedicineTable = memo(function MedicineTable({
   medicines,

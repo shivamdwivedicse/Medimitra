@@ -12,6 +12,8 @@ export interface EmergencyCardProps {
 /**
  * Large-print Emergency Card displaying blood group, allergies, critical conditions,
  * current medicines, and a prominent Call 112 action.
+ * @param props Report content and localized emergency labels.
+ * @returns The emergency information card.
  */
 export const EmergencyCard = memo(function EmergencyCard({
   report,
