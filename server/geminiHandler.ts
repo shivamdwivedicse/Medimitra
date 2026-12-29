@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, type Schema } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
 import {
   geminiMedicalResponseSchema,
   parseMedicalReport,
@@ -12,7 +12,9 @@ import type {
 import {
   ANALYZE_LOG_PREFIX,
   GEMINI_ERROR_PREVIEW_LENGTH,
+  GEMINI_MAX_ATTEMPTS,
   GEMINI_MODEL,
+  GEMINI_TIMEOUT_MS,
 } from '../src/utils/constants.ts';
 import { sanitizeText } from '../src/utils/sanitize.ts';
 
@@ -83,6 +85,7 @@ export interface GeminiContentClient {
         systemInstruction: string;
         responseMimeType: string;
         responseSchema: Schema;
+        thinkingConfig?: { thinkingLevel: ThinkingLevel };
       };
     }) => Promise<{ text?: string }>;
   };
@@ -97,6 +100,9 @@ export function createGeminiClient(apiKey: string): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
+      // Fail with a clear error instead of leaving the user on a spinner
+      timeout: GEMINI_TIMEOUT_MS,
+      retryOptions: { attempts: GEMINI_MAX_ATTEMPTS },
       headers: {
         'User-Agent': 'aistudio-build',
       },
@@ -189,6 +195,9 @@ export async function analyzeRecordsOnServer({
     });
   }
 
+  const startedAt = Date.now();
+  console.log(`${ANALYZE_LOG_PREFIX} waiting for ${GEMINI_MODEL}`);
+
   const response = await client.models.generateContent({
     model: GEMINI_MODEL,
     contents: { parts },
@@ -196,8 +205,11 @@ export async function analyzeRecordsOnServer({
       systemInstruction: SYSTEM_INSTRUCTION,
       responseMimeType: 'application/json',
       responseSchema: toGenAiSchema(geminiMedicalResponseSchema),
+      // The default (high) is much slower for document extraction
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
     },
   });
+  console.log(`${ANALYZE_LOG_PREFIX} replied in ${Date.now() - startedAt} ms`);
 
   const rawText = response.text?.trim();
   if (!rawText) {

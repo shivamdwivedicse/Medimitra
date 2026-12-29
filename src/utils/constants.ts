@@ -82,6 +82,10 @@ export const CLIENT_ERROR_TEXT = {
 
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
 
+export const GEMINI_TIMEOUT_MS = 60_000;
+
+export const GEMINI_MAX_ATTEMPTS = 2;
+
 export const ANALYZE_API_ENDPOINT = '/api/analyze';
 
 export const ANALYZE_JSON_BODY_LIMIT = '35mb';
