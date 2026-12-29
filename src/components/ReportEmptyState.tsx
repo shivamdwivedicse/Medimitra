@@ -28,7 +28,7 @@ export function ReportEmptyState({
           onDismiss={onDismissError ?? (() => {})}
         />
       )}
-      <section className="rounded-2xl border border-stone-200 bg-white p-8 sm:p-12 text-center shadow-sm space-y-5">
+      <section className="panel rounded-3xl border border-stone-200 bg-white p-8 sm:p-12 text-center space-y-5">
         <h1 className="text-3xl font-extrabold text-[#1C1917]">
           {t.report.emptyTitle}
         </h1>
@@ -41,7 +41,7 @@ export function ReportEmptyState({
           <button
             type="button"
             onClick={onGoToUpload}
-            className="min-h-[48px] px-7 py-3 rounded-xl bg-[#0F766E] text-white text-lg font-bold hover:bg-teal-800 transition-colors cursor-pointer"
+            className="btn-3d min-h-[48px] px-7 py-3 rounded-xl bg-[#0F766E] text-white text-lg font-bold hover:bg-teal-800 transition-colors cursor-pointer"
           >
             {t.report.goToUpload}
           </button>

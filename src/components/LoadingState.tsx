@@ -19,16 +19,20 @@ export const LoadingState = memo(function LoadingState({
     <div
       role="status"
       aria-live="polite"
-      className="rounded-2xl border border-teal-200 bg-[#F0FDFA] p-6 sm:p-8 shadow-sm"
+      className="scan-card rounded-3xl p-6 sm:p-8"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-6">
+        <div aria-hidden="true" className="scanner">
+          <i />
+          <b />
+        </div>
         <Loader2
           aria-hidden="true"
-          className="h-8 w-8 shrink-0 animate-spin text-[#0F766E]"
+          className="h-8 w-8 shrink-0 animate-spin text-teal-200"
         />
         <div>
-          <p className="text-xl font-bold text-[#1C1917]">{title}</p>
-          <p className="mt-1 text-lg text-[#0F766E] font-medium">{stepText}</p>
+          <p className="text-xl font-bold text-white">{title}</p>
+          <p className="mt-1 text-lg text-teal-100 font-medium">{stepText}</p>
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ export const Timeline = memo(function Timeline({ events, t }: TimelineProps) {
   }
 
   return (
-    <ol className="relative space-y-6 before:absolute before:left-5 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200">
+    <ol className="relative space-y-6 before:absolute before:left-5 before:top-2 before:bottom-2 before:w-1 before:rounded before:bg-gradient-to-b before:from-[#2dd4bf] before:to-[#6c63ff]">
       {events.map((event, index) => (
         <li
           key={`${event.date}-${event.type}-${index}`}
@@ -45,12 +45,12 @@ export const Timeline = memo(function Timeline({ events, t }: TimelineProps) {
         >
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center rounded-full border border-teal-200 bg-[#F0FDFA]"
+            className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center coin rounded-full border border-teal-200 bg-[#F0FDFA]"
           >
             <TimelineIcon type={event.type} />
           </span>
 
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <div className="panel lift rounded-2xl border border-stone-200 bg-white p-5">
             <div className="flex flex-wrap items-center gap-2 text-base font-semibold text-stone-600">
               <time className="tabular-nums text-[#0F766E]">{event.date}</time>
               <span aria-hidden="true">·</span>

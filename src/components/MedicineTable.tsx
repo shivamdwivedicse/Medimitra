@@ -25,7 +25,7 @@ export const MedicineTable = memo(function MedicineTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <div className="panel overflow-x-auto rounded-3xl border border-stone-200 bg-white">
       <table className="w-full text-left border-collapse">
         <caption className="sr-only">{t.medicinesTitle}</caption>
         <thead>
@@ -58,10 +58,7 @@ export const MedicineTable = memo(function MedicineTable({
         </thead>
         <tbody className="divide-y divide-stone-200">
           {medicines.map((med, index) => (
-            <tr
-              key={`${med.name}-${index}`}
-              className="hover:bg-stone-50/70 transition-colors"
-            >
+            <tr key={`${med.name}-${index}`} className="row-3d">
               <td className="py-4 px-5 text-lg font-bold text-[#1C1917]">
                 {med.name}
               </td>

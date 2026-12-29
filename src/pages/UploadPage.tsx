@@ -69,7 +69,7 @@ export const UploadPage = memo(function UploadPage({
 
       <section
         aria-label={t.tabs.upload}
-        className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm space-y-8"
+        className="panel rounded-[2rem] border border-stone-200 bg-white p-6 sm:p-8 space-y-8"
       >
         <UploadZone
           files={files}
@@ -112,7 +112,7 @@ export const UploadPage = memo(function UploadPage({
             type="button"
             disabled={isAnalyzing}
             onClick={onAnalyze}
-            className="w-full sm:w-auto min-h-[56px] inline-flex items-center justify-center gap-3 rounded-2xl bg-[#0F766E] px-8 py-4 text-xl font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 transition-colors cursor-pointer"
+            className="btn-3d btn-shine w-full sm:w-auto min-h-[56px] inline-flex items-center justify-center gap-3 rounded-2xl bg-[#0F766E] px-8 py-4 text-xl font-bold text-white disabled:opacity-60 cursor-pointer"
           >
             <span>
               {isAnalyzing ? t.upload.analyzingButton : t.upload.analyzeButton}

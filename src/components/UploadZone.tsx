@@ -64,16 +64,19 @@ export const UploadZone = memo(function UploadZone({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center transition-colors ${
+        className={`dropzone rounded-3xl border-2 border-dashed p-6 sm:p-10 text-center transition-colors ${
           isDragging
-            ? 'border-[#0F766E] bg-[#F0FDFA]'
+            ? 'is-dragging border-[#0F766E] bg-[#d9fbf4]'
             : 'border-stone-300 bg-white hover:border-[#0F766E]/70'
         }`}
       >
-        <UploadCloud
-          aria-hidden="true"
-          className="mx-auto h-12 w-12 text-[#0F766E]"
-        />
+        <div aria-hidden="true" className="paper-stack">
+          <i />
+          <i />
+          <i>
+            <UploadCloud className="h-9 w-9" />
+          </i>
+        </div>
         <label
           htmlFor="medical-file-input"
           className="mt-4 block text-xl font-bold text-[#1C1917] cursor-pointer"
@@ -98,7 +101,7 @@ export const UploadZone = memo(function UploadZone({
             type="button"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
-            className="min-h-[48px] px-7 py-3 rounded-xl bg-stone-900 text-white text-lg font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+            className="btn-3d btn-ink min-h-[48px] px-7 py-3 rounded-xl text-white text-lg font-semibold disabled:opacity-50 whitespace-nowrap cursor-pointer"
           >
             {t.chooseFiles}
           </button>

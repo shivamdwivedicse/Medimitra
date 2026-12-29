@@ -12,6 +12,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}', 'server/**/*.{ts,tsx}'],
+      // WebGL drawing code cannot run in jsdom
+      exclude: ['src/components/three/createHeroScene.ts'],
     },
   },
 });

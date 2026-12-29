@@ -1,5 +1,6 @@
 import { HeartPulse, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo } from 'react';
+import { Backdrop } from './components/Backdrop';
 import { LoadingState } from './components/LoadingState';
 import { Tabs, type TabItem } from './components/Tabs';
 import { useAnalysis } from './hooks/useAnalysis';
@@ -47,7 +48,8 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF9] text-[#1C1917]">
+    <div className="min-h-screen flex flex-col text-[#1C1917]">
+      <Backdrop />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#0F766E] focus:px-5 focus:py-3 focus:text-white focus:font-bold"
@@ -55,10 +57,12 @@ export default function App() {
         {t.skipToContent}
       </a>
 
-      <header className="no-print border-b border-stone-200 bg-white">
+      <header className="no-print glass-header">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <HeartPulse aria-hidden="true" className="h-7 w-7 text-[#0F766E]" />
+            <span aria-hidden="true" className="logo-cube">
+              <HeartPulse className="h-6 w-6" />
+            </span>
             <span className="text-2xl font-extrabold tracking-tight text-[#1C1917] font-['Plus_Jakarta_Sans',sans-serif]">
               {t.appName}
             </span>
@@ -94,6 +98,8 @@ export default function App() {
         className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
       >
         <div
+          key={activeTab}
+          className="page-enter"
           role="tabpanel"
           id={`panel-${activeTab}`}
           aria-labelledby={`tab-${activeTab}`}
@@ -147,7 +153,7 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="no-print border-t border-stone-200 bg-white py-6">
+      <footer className="no-print border-t border-teal-900/10 bg-white/70 backdrop-blur py-6">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-base text-stone-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <p className="font-semibold text-[#1C1917]">{t.appName}</p>
           <p>{t.emergency.disclaimer}</p>

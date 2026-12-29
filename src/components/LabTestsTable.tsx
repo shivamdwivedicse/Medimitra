@@ -24,7 +24,7 @@ export function LabTestsTable({ tests, t }: LabTestsTableProps) {
           {t.noTests}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="panel overflow-x-auto rounded-3xl border border-stone-200 bg-white">
           <table className="w-full text-left border-collapse">
             <caption className="sr-only">{t.testsTitle}</caption>
             <thead>
@@ -59,10 +59,7 @@ export function LabTestsTable({ tests, t }: LabTestsTableProps) {
               {tests.map((test, idx) => {
                 const isAbnormal = test.status === 'abnormal';
                 return (
-                  <tr
-                    key={`${test.name}-${idx}`}
-                    className="hover:bg-stone-50/70 transition-colors"
-                  >
+                  <tr key={`${test.name}-${idx}`} className="row-3d">
                     <td className="py-4 px-5 text-lg font-bold text-[#1C1917]">
                       {test.name}
                     </td>

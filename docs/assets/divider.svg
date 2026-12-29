@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 60" width="1200" height="60"><style>path{stroke-dasharray:260 1100;animation:a 3s linear infinite}@keyframes a{from{stroke-dashoffset:1360}to{stroke-dashoffset:0}}</style>
+<line x1="0" y1="34" x2="1200" y2="34" stroke="#14b8a6" stroke-opacity=".25" stroke-width="2"/><path d="M0 34h470l12-10 10 10h22l10-28 16 48 13-20h24l14-12 16 12h593" fill="none" stroke="#14b8a6" stroke-width="3" stroke-linejoin="round"/></svg>

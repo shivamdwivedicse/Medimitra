@@ -1,5 +1,6 @@
 import { AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import { memo } from 'react';
+import { Tilt } from './Tilt';
 import type { Translations } from '../i18n/en';
 import type { AlertSeverity, HealthAlert } from '../types/medical';
 
@@ -64,40 +65,42 @@ export const AlertCard = memo(function AlertCard({ alert, t }: AlertCardProps) {
   const severityLabel = t.severity[alert.severity];
 
   return (
-    <article
-      className={`rounded-2xl border p-6 shadow-sm space-y-4 ${styles.container}`}
-    >
-      <div className="flex items-center gap-2.5">
-        <SeverityIcon
-          severity={alert.severity}
-          className={`h-6 w-6 shrink-0 ${styles.iconColor}`}
-        />
-        <span
-          className={`text-base font-bold tracking-wide ${styles.labelText}`}
-        >
-          {severityLabel}
-        </span>
-      </div>
+    <Tilt max={4}>
+      <article
+        className={`slab slab-${alert.severity} rounded-3xl border p-6 space-y-4 ${styles.container}`}
+      >
+        <div className="flex items-center gap-2.5">
+          <SeverityIcon
+            severity={alert.severity}
+            className={`h-6 w-6 shrink-0 ${styles.iconColor}`}
+          />
+          <span
+            className={`text-base font-bold tracking-wide ${styles.labelText}`}
+          >
+            {severityLabel}
+          </span>
+        </div>
 
-      <h3 className="text-2xl font-bold text-[#1C1917] leading-snug">
-        {alert.title}
-      </h3>
+        <h3 className="text-2xl font-bold text-[#1C1917] leading-snug">
+          {alert.title}
+        </h3>
 
-      <div className="space-y-1">
-        <p className="text-base font-bold text-stone-700">{t.whatItMeans}</p>
-        <p className="text-lg text-[#1C1917] leading-relaxed">
-          {alert.explanation}
-        </p>
-      </div>
+        <div className="space-y-1">
+          <p className="text-base font-bold text-stone-700">{t.whatItMeans}</p>
+          <p className="text-lg text-[#1C1917] leading-relaxed">
+            {alert.explanation}
+          </p>
+        </div>
 
-      <div className={`rounded-xl p-4 ${styles.actionBox}`}>
-        <p className={`text-base font-bold ${styles.labelText}`}>
-          {t.nextAction}
-        </p>
-        <p className="mt-1 text-lg font-semibold text-[#1C1917] leading-relaxed">
-          {alert.action}
-        </p>
-      </div>
-    </article>
+        <div className={`rounded-xl p-4 ${styles.actionBox}`}>
+          <p className={`text-base font-bold ${styles.labelText}`}>
+            {t.nextAction}
+          </p>
+          <p className="mt-1 text-lg font-semibold text-[#1C1917] leading-relaxed">
+            {alert.action}
+          </p>
+        </div>
+      </article>
+    </Tilt>
   );
 });

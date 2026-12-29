@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import React, { memo, useRef } from 'react';
 import type { TabId } from '../types/medical';
 
@@ -54,7 +55,7 @@ export const Tabs = memo(function Tabs({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="flex flex-wrap items-center gap-2"
+      className="tab-rail flex flex-wrap items-center gap-1"
     >
       {tabs.map((tab, index) => {
         const isSelected = tab.id === activeTab;
@@ -72,13 +73,21 @@ export const Tabs = memo(function Tabs({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onSelectTab(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-base transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`relative min-h-[48px] px-5 py-2.5 rounded-full font-semibold text-base transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isSelected
-                ? 'bg-[#0F766E] text-white shadow-sm'
-                : 'bg-transparent text-[#1C1917] hover:bg-stone-200/70'
+                ? 'text-white'
+                : 'bg-transparent text-[#1C1917] hover:bg-white'
             }`}
           >
-            {tab.label}
+            {isSelected && (
+              <motion.span
+                aria-hidden="true"
+                className="tab-pill"
+                layoutId="tab-pill"
+                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              />
+            )}
+            <span className="relative">{tab.label}</span>
           </button>
         );
       })}

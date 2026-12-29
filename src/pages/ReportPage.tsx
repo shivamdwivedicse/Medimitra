@@ -5,6 +5,7 @@ import { LabTestsTable } from '../components/LabTestsTable';
 import { MedicineTable } from '../components/MedicineTable';
 import { ReportEmptyState } from '../components/ReportEmptyState';
 import { ReportHeading } from '../components/ReportHeading';
+import { ReportStats } from '../components/ReportStats';
 import { Timeline } from '../components/Timeline';
 import { useSpeech } from '../hooks/useSpeech';
 import type { Translations } from '../i18n/en';
@@ -98,6 +99,8 @@ export const ReportPage = memo(function ReportPage({
         isSpeaking={isSpeaking}
         onToggleSpeech={handleToggleSpeech}
       />
+
+      <ReportStats report={report} t={t.report} />
 
       <ConfidenceNotes
         title={t.report.confidenceTitle}

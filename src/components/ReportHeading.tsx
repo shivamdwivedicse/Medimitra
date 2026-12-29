@@ -34,7 +34,7 @@ export function ReportHeading({
             type="button"
             onClick={onToggleSpeech}
             aria-pressed={isSpeaking}
-            className={`min-h-[48px] inline-flex items-center gap-2.5 rounded-xl px-6 py-3 text-lg font-bold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`btn-3d min-h-[48px] inline-flex items-center gap-2.5 rounded-xl px-6 py-3 text-lg font-bold transition-colors whitespace-nowrap cursor-pointer ${
               isSpeaking
                 ? 'bg-[#DC2626] text-white hover:bg-red-700'
                 : 'bg-[#0F766E] text-white hover:bg-teal-800'

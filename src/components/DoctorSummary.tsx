@@ -24,7 +24,7 @@ export const DoctorSummary = memo(function DoctorSummary({
   return (
     <section
       aria-labelledby="doctor-summary-heading"
-      className="print-summary-card rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm space-y-6"
+      className="print-summary-card panel rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200 pb-5">
         <h2
@@ -37,7 +37,7 @@ export const DoctorSummary = memo(function DoctorSummary({
         <button
           type="button"
           onClick={handlePrint}
-          className="no-print min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#0F766E] px-6 py-3 text-lg font-semibold text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="no-print btn-3d min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#0F766E] px-6 py-3 text-lg font-semibold text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Printer aria-hidden="true" className="h-5 w-5" />
           <span>{t.printSummary}</span>
