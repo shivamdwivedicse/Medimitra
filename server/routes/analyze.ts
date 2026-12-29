@@ -95,9 +95,14 @@ export function createAnalyzeRouter(
       });
       res.status(200).json(report);
     } catch (error) {
-      if (process.env.NODE_ENV !== 'production') {
-        console.error(ANALYZE_ERROR_LOG_PREFIX, error);
-      }
+      // Always log the cause so hosted failures can be diagnosed. Only the
+      // error type, status and message are logged, never the uploaded records.
+      console.error(ANALYZE_ERROR_LOG_PREFIX, {
+        name: error instanceof Error ? error.name : 'UnknownError',
+        status: (error as { status?: unknown } | null)?.status,
+        message:
+          error instanceof Error ? error.message.slice(0, 500) : undefined,
+      });
       const message =
         error instanceof Error &&
         (error.message.includes('Invalid medical report') ||
