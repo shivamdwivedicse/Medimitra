@@ -82,9 +82,13 @@ export const CLIENT_ERROR_TEXT = {
 
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
 
-export const GEMINI_TIMEOUT_MS = 60_000;
+/** Tried in order when the model before is busy, slow or unavailable. */
+export const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+];
 
-export const GEMINI_MAX_ATTEMPTS = 2;
+export const GEMINI_TIMEOUT_MS = 45_000;
 
 export const ANALYZE_API_ENDPOINT = '/api/analyze';
 

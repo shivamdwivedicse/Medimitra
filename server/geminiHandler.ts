@@ -12,7 +12,7 @@ import type {
 import {
   ANALYZE_LOG_PREFIX,
   GEMINI_ERROR_PREVIEW_LENGTH,
-  GEMINI_MAX_ATTEMPTS,
+  GEMINI_FALLBACK_MODELS,
   GEMINI_MODEL,
   GEMINI_TIMEOUT_MS,
 } from '../src/utils/constants.ts';
@@ -102,7 +102,8 @@ export function createGeminiClient(apiKey: string): GoogleGenAI {
     httpOptions: {
       // Fail with a clear error instead of leaving the user on a spinner
       timeout: GEMINI_TIMEOUT_MS,
-      retryOptions: { attempts: GEMINI_MAX_ATTEMPTS },
+      // One try per model: a different model helps more than a retry
+      retryOptions: { attempts: 1 },
       headers: {
         'User-Agent': 'aistudio-build',
       },
@@ -123,6 +124,34 @@ const SYSTEM_INSTRUCTION = [
 
 const IMAGE_EXTRACTION_INSTRUCTION =
   'Read all handwritten and printed text in these medical images carefully, including doctor handwriting, abbreviations and Hindi text, then extract the data.';
+
+const BUSY_STATUSES = [404, 429, 500, 502, 503, 504];
+
+/**
+ * Runs a Gemini request on the main model, moving to the next one when a model
+ * is overloaded, too slow or not available. Key and input errors are not
+ * retried because another model would fail the same way.
+ */
+async function generateWithFallback<T>(
+  request: (model: string) => Promise<T>,
+): Promise<T> {
+  const models = [GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS];
+  for (let i = 0; ; i += 1) {
+    try {
+      return await request(models[i]);
+    } catch (error) {
+      const { status, name } = (error ?? {}) as {
+        status?: number;
+        name?: string;
+      };
+      const busy = name === 'AbortError' || BUSY_STATUSES.includes(status ?? 0);
+      if (!busy || i === models.length - 1) throw error;
+      console.warn(
+        `${ANALYZE_LOG_PREFIX} ${models[i]} failed (${status ?? name}), trying ${models[i + 1]}`,
+      );
+    }
+  }
+}
 
 export interface ServerAnalyzeParams {
   files: AnalysisFilePayload[];
@@ -195,21 +224,26 @@ export async function analyzeRecordsOnServer({
     });
   }
 
-  const startedAt = Date.now();
-  console.log(`${ANALYZE_LOG_PREFIX} waiting for ${GEMINI_MODEL}`);
+  const response = await generateWithFallback(async (model) => {
+    const startedAt = Date.now();
+    console.log(`${ANALYZE_LOG_PREFIX} waiting for ${model}`);
 
-  const response = await client.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: { parts },
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      responseMimeType: 'application/json',
-      responseSchema: toGenAiSchema(geminiMedicalResponseSchema),
-      // The default (high) is much slower for document extraction
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
-    },
+    const result = await client.models.generateContent({
+      model,
+      contents: { parts },
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        responseMimeType: 'application/json',
+        responseSchema: toGenAiSchema(geminiMedicalResponseSchema),
+        // Higher levels are much slower for document extraction
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
+    });
+    console.log(
+      `${ANALYZE_LOG_PREFIX} ${model} replied in ${Date.now() - startedAt} ms`,
+    );
+    return result;
   });
-  console.log(`${ANALYZE_LOG_PREFIX} replied in ${Date.now() - startedAt} ms`);
 
   const rawText = response.text?.trim();
   if (!rawText) {
